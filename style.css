@@ -1,0 +1,173 @@
+:root {
+  --bg-gradient: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --accent-color: #00d2ff;
+  --accent-gradient: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --btn-bg: rgba(255, 255, 255, 0.08);
+  --btn-hover: rgba(255, 255, 255, 0.15);
+  --operator-bg: rgba(0, 210, 255, 0.2);
+  --operator-hover: rgba(0, 210, 255, 0.3);
+  --equal-bg: var(--accent-gradient);
+  --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg-gradient);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  color: var(--text-primary);
+}
+
+.background-blobs {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.4;
+  animation: move 20s infinite alternate;
+}
+
+.blob-1 {
+  width: 400px;
+  height: 400px;
+  background: #3a7bd5;
+  top: -100px;
+  left: -100px;
+}
+
+.blob-2 {
+  width: 300px;
+  height: 300px;
+  background: #00d2ff;
+  bottom: -50px;
+  right: -50px;
+  animation-delay: -5s;
+}
+
+@keyframes move {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(100px, 100px) scale(1.1); }
+}
+
+.calculator {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  width: 360px;
+  padding: 32px;
+  box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.display {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.previous-operand {
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  height: 1.5rem;
+}
+
+.current-operand {
+  font-size: 3rem;
+  font-weight: 600;
+  word-break: break-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  text-align: right;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+button {
+  border: none;
+  outline: none;
+  background: var(--btn-bg);
+  color: var(--text-primary);
+  height: 64px;
+  border-radius: 16px;
+  font-size: 1.25rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+button:hover {
+  background: var(--btn-hover);
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(0) scale(0.95);
+}
+
+button.span-two {
+  grid-column: span 2;
+}
+
+button.operator {
+  background: var(--operator-bg);
+  color: var(--accent-color);
+}
+
+button.operator:hover {
+  background: var(--operator-hover);
+}
+
+button.clear, button.delete {
+  color: #ff4b2b;
+  background: rgba(255, 75, 43, 0.1);
+}
+
+button.clear:hover, button.delete:hover {
+  background: rgba(255, 75, 43, 0.2);
+}
+
+button.equals {
+  background: var(--equal-bg);
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
+}
+
+button.equals:hover {
+  box-shadow: 0 6px 20px rgba(0, 210, 255, 0.4);
+}
