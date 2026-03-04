@@ -1,7 +1,9 @@
 class Calculator {
-  constructor(previousOperandElement, currentOperandElement) {
+  constructor(previousOperandElement, currentOperandElement, historyListElement) {
     this.previousOperandElement = previousOperandElement;
     this.currentOperandElement = currentOperandElement;
+    this.historyListElement = historyListElement;
+    this.history = [];
     this.clear();
   }
 
@@ -14,9 +16,9 @@ class Calculator {
   delete() {
     if (this.currentOperand === '0') return;
     if (this.currentOperand.length === 1) {
-        this.currentOperand = '0';
+      this.currentOperand = '0';
     } else {
-        this.currentOperand = this.currentOperand.toString().slice(0, -1);
+      this.currentOperand = this.currentOperand.toString().slice(0, -1);
     }
   }
 
@@ -44,6 +46,9 @@ class Calculator {
     const prev = parseFloat(this.previousOperand);
     const current = parseFloat(this.currentOperand);
     if (isNaN(prev) || isNaN(current)) return;
+
+    const calculationString = `${prev} ${this.operation} ${current}`;
+
     switch (this.operation) {
       case '+':
         computation = prev + current;
@@ -56,18 +61,74 @@ class Calculator {
         break;
       case '÷':
         if (current === 0) {
-            alert("Cannot divide by zero");
-            this.clear();
-            return;
+          alert("Cannot divide by zero");
+          this.clear();
+          return;
         }
         computation = prev / current;
         break;
       default:
         return;
     }
+
+    this.addHistory(calculationString, computation);
     this.currentOperand = computation;
     this.operation = undefined;
     this.previousOperand = '';
+  }
+
+  applySpecial(type) {
+    let computation;
+    const current = parseFloat(this.currentOperand);
+    if (isNaN(current)) return;
+
+    let calculationString = '';
+    switch (type) {
+      case 'sqrt':
+        if (current < 0) {
+          alert("Cannot calculate square root of negative number");
+          return;
+        }
+        computation = Math.sqrt(current);
+        calculationString = `√(${current})`;
+        break;
+      case 'percent':
+        computation = current / 100;
+        calculationString = `${current}%`;
+        break;
+      default:
+        return;
+    }
+
+    this.addHistory(calculationString, computation);
+    this.currentOperand = computation.toString();
+  }
+
+  addHistory(calculation, result) {
+    const historyItem = {
+      calculation: calculation,
+      result: this.getDisplayNumber(result)
+    };
+    this.history.unshift(historyItem);
+    this.updateHistoryUI();
+  }
+
+  updateHistoryUI() {
+    this.historyListElement.innerHTML = '';
+    this.history.forEach(item => {
+      const div = document.createElement('div');
+      div.classList.add('history-item');
+      div.innerHTML = `
+            <div class="history-item-calc">${item.calculation} =</div>
+            <div class="history-item-result">${item.result}</div>
+          `;
+      this.historyListElement.appendChild(div);
+    });
+  }
+
+  clearHistory() {
+    this.history = [];
+    this.updateHistoryUI();
   }
 
   getDisplayNumber(number) {
@@ -99,13 +160,15 @@ class Calculator {
 
 const numberButtons = document.querySelectorAll('[data-number]');
 const operationButtons = document.querySelectorAll('[data-operation]');
+const specialButtons = document.querySelectorAll('[data-special]');
 const equalsButton = document.querySelector('[data-equals]');
 const deleteButton = document.querySelector('[data-delete]');
 const allClearButton = document.querySelector('[data-all-clear]');
 const previousOperandElement = document.querySelector('[data-previous-operand]');
 const currentOperandElement = document.querySelector('[data-current-operand]');
+const historyListElement = document.querySelector('#history-list');
 
-const calculator = new Calculator(previousOperandElement, currentOperandElement);
+const calculator = new Calculator(previousOperandElement, currentOperandElement, historyListElement);
 
 numberButtons.forEach(button => {
   button.addEventListener('click', () => {
@@ -117,6 +180,13 @@ numberButtons.forEach(button => {
 operationButtons.forEach(button => {
   button.addEventListener('click', () => {
     calculator.chooseOperation(button.innerText);
+    calculator.updateDisplay();
+  });
+});
+
+specialButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    calculator.applySpecial(button.dataset.special);
     calculator.updateDisplay();
   });
 });
@@ -136,20 +206,38 @@ deleteButton.addEventListener('click', button => {
   calculator.updateDisplay();
 });
 
+// UI Event Listeners for History
+const historyPanel = document.getElementById('history-panel');
+const historyToggle = document.getElementById('history-toggle');
+const closeHistory = document.getElementById('close-history');
+const clearHistoryBtn = document.getElementById('clear-history');
+
+historyToggle.addEventListener('click', () => {
+  historyPanel.classList.add('active');
+});
+
+closeHistory.addEventListener('click', () => {
+  historyPanel.classList.remove('active');
+});
+
+clearHistoryBtn.addEventListener('click', () => {
+  calculator.clearHistory();
+});
+
 // Keyboard support
 document.addEventListener('keydown', (e) => {
-    if ((e.key >= 0 && e.key <= 9) || e.key === '.') {
-        calculator.appendNumber(e.key);
-    } else if (e.key === '+' || e.key === '-' || e.key === '*') {
-        calculator.chooseOperation(e.key);
-    } else if (e.key === '/') {
-        calculator.chooseOperation('÷');
-    } else if (e.key === 'Enter' || e.key === '=') {
-        calculator.compute();
-    } else if (e.key === 'Backspace') {
-        calculator.delete();
-    } else if (e.key === 'Escape') {
-        calculator.clear();
-    }
-    calculator.updateDisplay();
+  if ((e.key >= 0 && e.key <= 9) || e.key === '.') {
+    calculator.appendNumber(e.key);
+  } else if (e.key === '+' || e.key === '-' || e.key === '*') {
+    calculator.chooseOperation(e.key);
+  } else if (e.key === '/') {
+    calculator.chooseOperation('÷');
+  } else if (e.key === 'Enter' || e.key === '=') {
+    calculator.compute();
+  } else if (e.key === 'Backspace') {
+    calculator.delete();
+  } else if (e.key === 'Escape') {
+    calculator.clear();
+  }
+  calculator.updateDisplay();
 });

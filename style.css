@@ -10,6 +10,7 @@
   --btn-hover: rgba(255, 255, 255, 0.15);
   --operator-bg: rgba(0, 210, 255, 0.2);
   --operator-hover: rgba(0, 210, 255, 0.3);
+  --special-bg: rgba(255, 255, 255, 0.12);
   --equal-bg: var(--accent-gradient);
   --font-main: 'Inter', system-ui, -apple-system, sans-serif;
 }
@@ -65,8 +66,13 @@ body {
 }
 
 @keyframes move {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(100px, 100px) scale(1.1); }
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+
+  to {
+    transform: translate(100px, 100px) scale(1.1);
+  }
 }
 
 .calculator {
@@ -75,12 +81,46 @@ body {
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--glass-border);
   border-radius: 24px;
-  width: 360px;
+  width: 380px;
   padding: 32px;
   box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2);
   display: flex;
   flex-direction: column;
   gap: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.history-toggle {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 5px;
+  font-size: 1.2rem;
+  height: auto;
+  width: auto;
+  transition: color 0.2s;
+}
+
+.history-toggle:hover {
+  color: var(--text-primary);
+  background: none;
+  transform: none;
 }
 
 .display {
@@ -152,12 +192,14 @@ button.operator:hover {
   background: var(--operator-hover);
 }
 
-button.clear, button.delete {
+button.clear,
+button.delete {
   color: #ff4b2b;
   background: rgba(255, 75, 43, 0.1);
 }
 
-button.clear:hover, button.delete:hover {
+button.clear:hover,
+button.delete:hover {
   background: rgba(255, 75, 43, 0.2);
 }
 
@@ -170,4 +212,79 @@ button.equals {
 
 button.equals:hover {
   box-shadow: 0 6px 20px rgba(0, 210, 255, 0.4);
+}
+
+button.special {
+  background: var(--special-bg);
+}
+
+/* History Panel */
+.history-panel {
+  position: absolute;
+  top: 0;
+  right: -100%;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 12, 41, 0.95);
+  backdrop-filter: blur(30px);
+  z-index: 10;
+  padding: 32px;
+  transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.history-panel.active {
+  right: 0;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.history-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-right: 10px;
+}
+
+.history-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.history-list::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: 10px;
+}
+
+.history-item {
+  border-bottom: 1px solid var(--glass-border);
+  padding-bottom: 12px;
+  text-align: right;
+}
+
+.history-item-calc {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.history-item-result {
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+button.close-history,
+button.clear-history {
+  height: auto;
+  width: auto;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.05);
 }
